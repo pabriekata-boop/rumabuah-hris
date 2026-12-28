@@ -164,6 +164,7 @@ export default function DashboardAdmin() {
   const [bonusAntapani, setBonusAntapani] = useState('0');
   const [bonusJatinangor, setBonusJatinangor] = useState('0');
   const [potonganTelatManual, setPotonganTelatManual] = useState<Record<string, string>>({});
+  const [lemburManual, setLemburManual] = useState<Record<string, string>>({});
   const [savingGaji, setSavingGaji] = useState(false);
 
   // Modal lihat foto
@@ -285,6 +286,14 @@ export default function DashboardAdmin() {
     if (currentUser && bulanFilter) {
       fetchDataBulanan(bulanFilter);
       setPotonganTelatManual({});
+    }
+  }, [currentUser, bulanFilter, fetchDataBulanan]);
+
+  useEffect(() => {
+    if (currentUser && bulanFilter) {
+      fetchDataBulanan(bulanFilter);
+      setPotonganTelatManual({});
+      setLemburManual({});
     }
   }, [currentUser, bulanFilter, fetchDataBulanan]);
 
@@ -605,7 +614,10 @@ export default function DashboardAdmin() {
       )
       .reduce((acc, cur) => acc + Number(cur.durasi_jam || 0), 0);
 
-    const uangLembur = Math.round(totalJamLembur * Number(tarifLemburPerJam || 0));
+    const lemburOtomatis = Math.round(totalJamLembur * Number(tarifLemburPerJam || 0));
+    const hasManualLembur =
+      lemburManual[k.id] !== undefined && lemburManual[k.id] !== '';
+    const uangLembur = hasManualLembur ? Number(lemburManual[k.id]) : lemburOtomatis;
 
     const totalKasbon = daftarKasbon
       .filter(
@@ -644,6 +656,7 @@ export default function DashboardAdmin() {
       gajiPokok,
       bonus,
       totalJamLembur,
+      lemburOtomatis,
       uangLembur,
       totalKasbon,
       jumlahTelat,
@@ -1446,10 +1459,30 @@ export default function DashboardAdmin() {
                             </td>
                             <td className="py-3 px-2">{formatRp(slip.gajiPokok)}</td>
                             <td className="py-3 px-2 text-green-700">+{formatRp(slip.bonus)}</td>
-                            <td className="py-3 px-2 text-green-700">
-                              +{formatRp(slip.uangLembur)}
-                              <span className="block text-xs text-gray-400">({slip.totalJamLembur} jam)</span>
+                            
+                            <td className="py-3 px-2">
+                              <input
+                                type="number"
+                                min="0"
+                                step="5000"
+                                value={
+                                  lemburManual[k.id] !== undefined
+                                    ? lemburManual[k.id]
+                                    : String(slip.lemburOtomatis)
+                                }
+                                onChange={(e) =>
+                                  setLemburManual({
+                                    ...lemburManual,
+                                    [k.id]: e.target.value,
+                                  })
+                                }
+                                className="w-24 p-1.5 border border-gray-300 rounded-lg text-sm font-semibold text-green-700"
+                              />
+                              <span className="block text-xs text-gray-400 mt-0.5">
+                                ({slip.totalJamLembur} jam)
+                              </span>
                             </td>
+
                             <td className="py-3 px-2 text-red-600">-{formatRp(slip.totalKasbon)}</td>
                             <td className="py-3 px-2">
                               <input
