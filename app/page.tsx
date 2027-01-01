@@ -858,7 +858,7 @@ export default function HalamanKaryawan() {
               <input
                 type="number"
   min="10000"
-  step="10000"
+  step="1"
   placeholder="Minimal 10000"
   value={nominalKasbon}
   onChange={(e) => setNominalKasbon(e.target.value)}
