@@ -678,6 +678,7 @@ export default function DashboardAdmin() {
       return {
         karyawan_id: k.id,
         bulan: bulanFilter,
+        periode_bulan: bulanFilter,
         gaji_pokok: slip.gajiPokok,
         bonus: slip.bonus,
         uang_lembur: slip.uangLembur,
