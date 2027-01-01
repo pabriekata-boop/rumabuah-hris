@@ -159,9 +159,9 @@ export default function DashboardAdmin() {
   const [pesanSimpan, setPesanSimpan] = useState('');
 
   // Pengaturan Hitung Gaji & Deteksi Telat
-  const [tarifLemburPerJam, setTarifLemburPerJam] = useState('15000');
-  const [toleransiTelatMenit, setToleransiTelatMenit] = useState('10');
-  const [dendaPerTelat, setDendaPerTelat] = useState('10000');
+  const [tarifLemburPerJam, setTarifLemburPerJam] = useState('10000');
+  const [toleransiTelatMenit, setToleransiTelatMenit] = useState('15');
+  const [dendaPerTelat, setDendaPerTelat] = useState('5000');
   const [bonusAntapani, setBonusAntapani] = useState('0');
   const [bonusJatinangor, setBonusJatinangor] = useState('0');
   const [potonganTelatManual, setPotonganTelatManual] = useState<Record<string, string>>({});
