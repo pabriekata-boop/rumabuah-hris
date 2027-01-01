@@ -73,6 +73,7 @@ interface PenggajianRecord {
   gaji_pokok: number;
   bonus: number;
   uang_lembur: number;
+  uang_makan?: number; // <-- tambahkan ini
   potongan_kasbon: number;
   potongan_telat: number;
   total_gaji: number;
@@ -534,6 +535,7 @@ export default function DashboardAdmin() {
       bonus: number;
       totalJamLembur: number;
       uangLembur: number;
+      uangMakan: number;
       totalKasbon: number;
       jumlahTelat: number;
       dendaTelat: number;
@@ -619,6 +621,27 @@ export default function DashboardAdmin() {
       lemburManual[k.id] !== undefined && lemburManual[k.id] !== '';
     const uangLembur = hasManualLembur ? Number(lemburManual[k.id]) : lemburOtomatis;
 
+    // Hitung tanggal akhir bulan (misal "2027-01-31", "2027-02-28", dst.)
+    const [thnStr, blnStr] = (bulanFilter || '').split('-');
+    const hariTerakhir =
+      thnStr && blnStr ? new Date(Number(thnStr), Number(blnStr), 0).getDate() : 31;
+    const tanggalAkhirBulan = `${bulanFilter}-${String(hariTerakhir).padStart(2, '0')}`;
+
+    // Hitung jumlah jadwal shift Full selain tanggal akhir bulan
+    const jumlahShiftFull = jadwalBulanan.filter(
+      (j) =>
+        j.karyawan_id === k.id &&
+        j.shift === 'Full' &&
+        j.tanggal !== tanggalAkhirBulan
+    ).length;
+
+    const tarifMakan = cabang.includes('antapani')
+      ? 15000
+      : cabang.includes('jatinangor')
+      ? 10000
+      : 0;
+    const uangMakan = jumlahShiftFull * tarifMakan;
+
     const totalKasbon = daftarKasbon
       .filter(
         (ks) =>
@@ -650,7 +673,7 @@ export default function DashboardAdmin() {
       potonganTelatManual[k.id] !== undefined && potonganTelatManual[k.id] !== '';
     const dendaTelat = hasManualOverride ? Number(potonganTelatManual[k.id]) : dendaOtomatis;
 
-    const totalGaji = gajiPokok + bonus + uangLembur - totalKasbon - dendaTelat;
+    const totalGaji = gajiPokok + bonus + uangLembur + uangMakan - totalKasbon - dendaTelat;
 
     return {
       gajiPokok,
@@ -658,6 +681,8 @@ export default function DashboardAdmin() {
       totalJamLembur,
       lemburOtomatis,
       uangLembur,
+      jumlahShiftFull,
+      uangMakan,
       totalKasbon,
       jumlahTelat,
       dendaOtomatis,
@@ -682,6 +707,7 @@ export default function DashboardAdmin() {
         gaji_pokok: slip.gajiPokok,
         bonus: slip.bonus,
         uang_lembur: slip.uangLembur,
+        uang_makan: slip.uangMakan,
         potongan_kasbon: slip.totalKasbon,
         potongan_telat: slip.dendaTelat,
         total_gaji: slip.totalGaji,
@@ -1441,6 +1467,7 @@ export default function DashboardAdmin() {
                         <th className="py-3 px-2">Gaji Pokok</th>
                         <th className="py-3 px-2">Bonus Cabang</th>
                         <th className="py-3 px-2">Lembur</th>
+                        <th className="py-3 px-2">Uang Makan</th>
                         <th className="py-3 px-2">Kasbon</th>
                         <th className="py-3 px-2">Pot. Telat (Rp)</th>
                         <th className="py-3 px-2 text-right">Total Terima</th>
@@ -1483,6 +1510,13 @@ export default function DashboardAdmin() {
                                 ({slip.totalJamLembur} jam)
                               </span>
                             </td>
+
+                            <td className="py-3 px-2 text-green-700">
+  +{formatRp(slip.uangMakan)}
+  <span className="block text-xs text-gray-400">
+    ({slip.jumlahShiftFull}x full)
+  </span>
+</td>
 
                             <td className="py-3 px-2 text-red-600">-{formatRp(slip.totalKasbon)}</td>
                             <td className="py-3 px-2">
@@ -1541,6 +1575,12 @@ export default function DashboardAdmin() {
                         <td className="py-3 px-2">
                           {formatRp(semuaSlip.reduce((a, s) => a + s.uangLembur, 0))}
                         </td>
+
+                        <td className="py-3 px-2">
+  {formatRp(semuaSlip.reduce((a, s) => a + s.uangMakan, 0))}
+</td>
+
+
                         <td className="py-3 px-2 text-red-700">
                           -{formatRp(semuaSlip.reduce((a, s) => a + s.totalKasbon, 0))}
                         </td>
