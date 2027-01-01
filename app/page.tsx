@@ -478,9 +478,9 @@ export default function HalamanKaryawan() {
   const handleAjukanKasbon = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validasiPin()) return;
-    const nominalAngka = Number(nominalKasbon.replace(/\D/g, ''));
-    if (!nominalAngka || nominalAngka < 10000 || !keperluanKasbon.trim()) {
-      setPesan('❌ Masukkan nominal (min Rp 10.000) dan keperluan kasbon.');
+    const nominalAngka = Number(nominalKasbon);
+    if (!nominalAngka || nominalAngka < 10000) {
+      setPesan('❌ Nominal kasbon minimal Rp 10.000.');
       return;
     }
 
@@ -857,11 +857,11 @@ export default function HalamanKaryawan() {
               </label>
               <input
                 type="number"
-                step="10000"
-                min="10000"
-                placeholder="Contoh: 100000"
-                value={nominalKasbon}
-                onChange={(e) => setNominalKasbon(e.target.value)}
+  min="10000"
+  step="10000"
+  placeholder="Minimal 10000"
+  value={nominalKasbon}
+  onChange={(e) => setNominalKasbon(e.target.value)}
                 className="w-full p-3 border border-gray-300 rounded-xl text-gray-800 bg-gray-50"
               />
             </div>
